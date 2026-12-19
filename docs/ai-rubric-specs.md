@@ -34,9 +34,13 @@ Raw Fetches (~300–1,000+ papers/day across bioRxiv, medRxiv, PubMed, arXiv)
    │
    ▼  STAGE 1: Deterministic Pre-Filter ($0, milliseconds)
       • Drop missing/short abstracts (< 80 words)
-      • Drop noise: Editorials, Letters, Corrections, Retractions, Case Reports
-      • Filter bioRxiv/medRxiv by relevant subject categories + pillar keywords
-      • Cap raw candidates per source/pillar so one large field cannot flood Stage 2
+      • Drop noise: Editorials, Letters, Corrections, Retractions, Case Reports,
+        conference abstracts, study protocols, systematic reviews, meta-analyses
+        (genome-wide meta-analyses are kept)
+      • Require pillar keywords from every source: one in the title, or two of the
+        same topic in title + abstract. Subject categories are not used
+      • Cap per source (bioRxiv 35, medRxiv 15, PubMed 30, arXiv 20), taking pillars
+        in turn so one large field cannot flood Stage 2
       → ~50–100 candidates/day
    │
    ▼  STAGE 2: Fast LLM Triage (gemini-3.5-flash-lite, low-token JSON)

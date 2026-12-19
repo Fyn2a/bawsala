@@ -2,7 +2,7 @@
 
 An AI-curated life-science intelligence radar for Saudi Arabia and MENA.
 
-**Status:** Milestone 1 (foundation and database layer). Ingestion, AI curation and the full UI come in later milestones.
+**Status:** Milestone 2 (data ingestion and deduplication). AI curation and the full UI come in later milestones.
 
 **Stack:** Next.js (App Router), TypeScript, Tailwind CSS, Drizzle ORM, Supabase PostgreSQL.
 
@@ -35,6 +35,8 @@ Requires Node.js 22.13 or newer and a Supabase project.
 
    Percent-encode special characters in the password (for example, `@` becomes `%40`).
 
+   The API keys in `.env.example` are optional for a first run, but set `OPENALEX_API_KEY` for regular use.
+
 3. Create the tables and load the four tracked institutions:
 
    ```bash
@@ -66,8 +68,21 @@ Requires Node.js 22.13 or newer and a Supabase project.
 | `npm run db:migrate` | Apply pending migrations |
 | `npm run db:push` | Sync the schema without a migration file (throwaway databases only) |
 | `npm run db:seed` | Insert or update the institutions; safe to re-run |
+| `npm run pipeline:fetch` | Fetch, filter and store recent papers; safe to re-run |
 
 Use either `db:migrate` or `db:push` on a given database, not both: `db:push` does not record migration history, so a later `db:migrate` fails on tables that already exist.
+
+## Fetching papers
+
+```bash
+npm run pipeline:fetch -- --dry-run             # fetch and filter, write nothing
+npm run pipeline:fetch                          # all sources
+npm run pipeline:fetch -- --source=ksa --days=30
+```
+
+`--source` accepts `all`, `radar`, `ksa`, or one of `biorxiv`, `medrxiv`, `pubmed`, `arxiv`, `openalex`. By default the radar sources look back 2 days and OpenAlex 14. A full run takes about two minutes, mostly deliberate pauses between requests.
+
+Each run is logged in `pipeline_runs`. If one source fails, the others are still stored, the run is marked `partial`, and `error_summary` says what went wrong. `fetched_count` is the number of records received before filtering.
 
 ## Row-level security
 
@@ -80,5 +95,9 @@ Every table has RLS enabled with no policies, so Supabase's public Data API role
 | `src/lib/types.ts` | Shared domain constants, Zod schemas and types |
 | `src/db/` | Drizzle schema, client, seed script and seed data |
 | `drizzle/` | Generated SQL migrations |
+| `pipeline/fetchers/` | One client per upstream source |
+| `pipeline/filter.ts`, `keywords.ts` | Stage 1 filter for Daily Radar candidates |
+| `pipeline/merge.ts`, `loader.ts` | Deduplication rules and the database writes that apply them |
+| `pipeline/enrich/` | Europe PMC code-link lookup, used from Milestone 3 |
 | `src/app/` | Landing page and `/api/health` |
 | `docs/` | Planning specs (these use the earlier working name, BioPulse KSA) |
