@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "kaust",
+    "shortName": "KAUST",
+    "fullName": "King Abdullah University of Science and Technology",
+    "rorId": "https://ror.org/01q3tbs38",
+    "openalexId": null
+  },
+  {
+    "slug": "kfshrc",
+    "shortName": "KFSH&RC",
+    "fullName": "King Faisal Specialist Hospital and Research Centre",
+    "rorId": "https://ror.org/05n0wgt02",
+    "openalexId": null
+  },
+  {
+    "slug": "ksu",
+    "shortName": "KSU",
+    "fullName": "King Saud University",
+    "rorId": "https://ror.org/02f81g417",
+    "openalexId": null
+  },
+  {
+    "slug": "kaimrc",
+    "shortName": "KAIMRC",
+    "fullName": "King Abdullah International Medical Research Center",
+    "rorId": "https://ror.org/009p8zv69",
+    "openalexId": null
+  }
+]
