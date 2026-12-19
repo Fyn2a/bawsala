@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/SpCOPnRkTW8b5oVB1bKDlgRZUC8</id>
+  <title>arXiv Query: search_query=cat:q-bio.*&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-12-19T14:36:26Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=cat:q-bio.*&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>57001</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2612.29391v1</id>
+    <title>Training Thermodynamic Language Models for Code by Semantic Mutational Learning</title>
+    <updated>2026-12-17T18:50:48Z</updated>
+    <link href="https://arxiv.org/abs/2612.29391v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.29391v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Code large language models (LLMs) learn single-sequence (one-body) distributions of syntactic plausibility, yet token likelihood cannot separate specification-satisfying programs from fluent hallucinations, just as protein language models score foldability without predicting antigen binding. Softmax attention has the form of the Boltzmann distribution and sequence negative log-probability has the.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-bio.BM" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-17T18:50:48Z</published>
+    <arxiv:comment>Complete 1-to-1 bilingual code/molecular manuscript (Supplementary File S3) and code: [https://github.com/Reddy-BIIE-ETHZ/codeTLM](https://github.com/Reddy-BIIE-ETHZ/codeTLM) ; weights and 91.1M-variant benchmark: [https://huggingface.co/SFM-BIIE-ETHZ](https://huggingface.co/SFM-BIIE-ETHZ)</arxiv:comment>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Sai T. Reddy</name>
+    </author>
+    <author>
+      <name>Evangelos Stamkopoulos</name>
+    </author>
+    <author>
+      <name>Théo Schifferli</name>
+    </author>
+    <author>
+      <name>Thomas Bikias</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.29308v1</id>
+    <title>Comparing approaches to screening for cognitive impairment during sleep studies in the George B. Moody PhysioNet Challenge 2026</title>
+    <updated>2026-12-17T18:15:51Z</updated>
+    <link href="https://arxiv.org/abs/2612.29308v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.29308v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Sleep disturbances are associated with early neurodegeneration, and polysomnography (PSG) captures electrocortical, motor, autonomic, and respiratory physiology that may contain biomarkers of cognitive decline. The George B. Moody PhysioNet Challenge 2026 asked teams to predict mild cognitive impairment, Alzheimer's disease, or dementia one to six years after a clinical PSG. Submissions were.</summary>
+    <category term="q-bio.QM" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="eess.SP" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-17T18:15:51Z</published>
+    <arxiv:primary_category term="q-bio.QM"/>
+    <author>
+      <name>Xavier A Velez</name>
+    </author>
+    <author>
+      <name>Audrey Weigle</name>
+    </author>
+    <author>
+      <name>Qichen Li</name>
+    </author>
+    <author>
+      <name>Zuzana Koscova</name>
+    </author>
+    <author>
+      <name>Haoqi Sun</name>
+    </author>
+    <author>
+      <name>Shenghan Wen</name>
+    </author>
+    <author>
+      <name>Umakanth Katwa</name>
+    </author>
+    <author>
+      <name>Robert Thomas</name>
+    </author>
+    <author>
+      <name>Dennis Hwang</name>
+    </author>
+    <author>
+      <name>Lynn M Trotti</name>
+    </author>
+    <author>
+      <name>Emmanuel Mignot</name>
+    </author>
+    <author>
+      <name>Reza Sameni</name>
+    </author>
+    <author>
+      <name>Samaneh Nasiri</name>
+    </author>
+    <author>
+      <name>M Brandon Westover</name>
+    </author>
+    <author>
+      <name>Yashar Kiarashi</name>
+    </author>
+    <author>
+      <name>Matthew A Reyna</name>
+    </author>
+    <author>
+      <name>Gari D Clifford</name>
+    </author>
+  </entry>
+</feed>

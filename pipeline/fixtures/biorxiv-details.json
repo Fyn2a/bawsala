@@ -1,0 +1,63 @@
+{
+  "messages": [
+    {
+      "status": "ok",
+      "category": "all",
+      "interval": "2026-12-17:2026-12-19",
+      "cursor": 0,
+      "count": 3,
+      "count_new_papers": "471",
+      "total": "3"
+    }
+  ],
+  "collection": [
+    {
+      "title": "Hippocampal conditioning code dominates and disrupts the place code",
+      "authors": "Wirtshafter, H. S.; Mehta, M. R.; Solla, S. A.; Disterhoft, J. F.",
+      "author_corresponding": "Hannah S Wirtshafter",
+      "author_corresponding_institution": "Northwestern University",
+      "doi": "10.64898/2026.02.17.706430",
+      "date": "2026-12-17",
+      "version": "4",
+      "type": "new results",
+      "license": "cc_by_nc_nd",
+      "category": "neuroscience",
+      "jatsxml": "https://www.biorxiv.org/content/early/2026/12/17/2026.02.17.706430.source.xml",
+      "abstract": "The hippocampus is widely viewed as a spatial map because many CA1 neurons exhibit spatially selective activity during exploration. However, the hippocampus is also involved in nonspatial learning, including conditioning tasks. Most prior reports of nonspatial hippocampal activity were obtained in immobile animals, leading to the proposal that the hippocampus encodes spatial variables during.",
+      "published": "NA",
+      "server": "bioRxiv"
+    },
+    {
+      "title": "Reconstructing clone-resolved transcriptional programs from bulk tumor sequencing",
+      "authors": "Lai, J.; Yang, Y.; Liu, Y.; Balan, A.; Noller, K.; Nagendra, P.; Kagohara, L. T.; Fertig, E. J.; Wood, L. D.; Karchin, R.",
+      "author_corresponding": "Rachel Karchin",
+      "author_corresponding_institution": "Johns Hopkins University",
+      "doi": "10.64898/2026.01.15.699695",
+      "date": "2026-12-17",
+      "version": "4",
+      "type": "new results",
+      "license": "cc_no",
+      "category": "genomics",
+      "jatsxml": "https://www.biorxiv.org/content/early/2026/12/17/2026.01.15.699695.source.xml",
+      "abstract": "Tumor clones can acquire distinct transcriptional programs, but bulk RNA-seq obscures how those programs change along clonal lineages. PICTographPlus reconstructs clone-resolved transcriptional evolution from paired bulk DNA and RNA sequencing of multiple tumor samples. It deconvolves expression by genetic clone rather than cell type, using DNA-derived clone proportions, and assigns gene-set.",
+      "published": "NA",
+      "server": "bioRxiv"
+    },
+    {
+      "title": "Exometabolomics-transcriptomics reveals plant transporter-exudate associations",
+      "authors": "Niu, F.; Theodorou, C.; Yang, S.; Crocoll, C.; Mutwil, M.; Lee, J. M.; Xu, D.",
+      "author_corresponding": "Deyang Xu",
+      "author_corresponding_institution": "University of Copenhagen",
+      "doi": "10.64898/2026.12.16.774508",
+      "date": "2026-12-17",
+      "version": "1",
+      "type": "new results",
+      "license": "cc_by_nc_nd",
+      "category": "plant biology",
+      "jatsxml": "https://www.biorxiv.org/content/early/2026/12/17/2026.12.16.774508.source.xml",
+      "abstract": "Plants actively reshape the chemistry of the rhizosphere and phyllosphere through the release of specialized and primary metabolites, yet how stress-induced intracellular metabolic reprogramming is coupled to selective exudation remains poorly understood. Here we establish an integrated exometabolomics-transcriptomics framework to identify candidate exporters underlying stress-responsive.",
+      "published": "NA",
+      "server": "bioRxiv"
+    }
+  ]
+}

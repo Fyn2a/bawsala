@@ -1,0 +1,50 @@
+{
+  "messages": [
+    {
+      "status": "ok",
+      "category": null,
+      "interval": "2026-12-17:2026-12-19",
+      "funder": "all",
+      "cursor": 0,
+      "count": 2,
+      "count_new_papers": "134",
+      "total": "2"
+    }
+  ],
+  "collection": [
+    {
+      "title": "WITHDRAWN: Optimizing the patient care technician role: a qualitative study on recruitment, training, and career pathways",
+      "authors": "Aldosari, N.; Aljuhani, M.; Albzia, A.; Saleh, M.",
+      "author_corresponding": "Nasser Aldosari",
+      "author_corresponding_institution": "King Abdullah Medical City",
+      "doi": "10.64898/2026.03.05.26347687",
+      "date": "2026-12-17",
+      "version": "2",
+      "type": "WITHDRAWN",
+      "license": "cc_by",
+      "category": "nursing",
+      "jatsxml": "https://www.medrxiv.org/content/early/2026/12/17/2026.03.05.26347687.source.xml",
+      "abstract": "The authors have withdrawn this manuscript because further revisions and additional validation of the manuscript is required to ensure the accuracy, consistency, and robustness of the findings. Therefore, the authors do not wish this work to be cited as reference for the project. If you have any questions, please contact the corresponding author.",
+      "funder": "NA",
+      "published": "NA",
+      "server": "medRxiv"
+    },
+    {
+      "title": "Disease-specific functional signatures from genomic variation across 11,000 rare disease cases",
+      "authors": "Uria-Regojo, G.; Fernandez-Caballero, L.; Lopez-Alcojor, A.; Lopez-Lopez, L.; Benitez, Y.; Rodilla, C.; Avila Fernandez, A.; Trujillo-Tiebas, M. J.; Osorio, A.; Corton, M.; Almoguera, B.; Ayuso, C.; Minguez, P.",
+      "author_corresponding": "Pablo Mínguez",
+      "author_corresponding_institution": "Instituto de Investigación Sanitaria - Fundación Jiménez Díaz",
+      "doi": "10.64898/2026.06.10.26355349",
+      "date": "2026-12-17",
+      "version": "3",
+      "type": "PUBLISHAHEADOFPRINT",
+      "license": "cc_by_nc_nd",
+      "category": "genetic and genomic medicine",
+      "jatsxml": "https://www.medrxiv.org/content/early/2026/12/17/2026.06.10.26355349.source.xml",
+      "abstract": "Rare diseases remain a major diagnostic challenge due to their genetic and phenotypic heterogeneity, incomplete understanding of disease mechanisms, and limitations in variant interpretation. Genomic data provide opportunities for data-driven disease discovery and reanalysis of unsolved cases. Here, we aggregated genomic data generated over time using different sequencing tests from 11,084.",
+      "funder": "NA",
+      "published": "NA",
+      "server": "medRxiv"
+    }
+  ]
+}
