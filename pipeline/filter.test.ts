@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { filterRadarCandidates } from "./filter";
+import { filterRadarCandidates, isWorthAnalyzing } from "./filter";
 import { matchTopic } from "./keywords";
 import { makePaper, words } from "./lib/test-helpers";
 import type { RawPaper } from "./lib/types";
@@ -69,6 +69,15 @@ describe("noise removal", () => {
       const overrides = { primarySource: "pubmed", publicationTypes: ["Journal Article", type] } as const;
       assert.equal(isKept({ ...overrides, publicationTypes: [...overrides.publicationTypes] }), false, type);
     }
+  });
+});
+
+describe("isWorthAnalyzing", () => {
+  it("applies the length and title rules but no topic rule", () => {
+    assert.equal(isWorthAnalyzing({ title: "Hippocampal place code in rats", abstract: words(80) }), true);
+    assert.equal(isWorthAnalyzing({ title: "Hippocampal place code in rats", abstract: words(79) }), false);
+    assert.equal(isWorthAnalyzing({ title: "Drought response", abstract: null }), false);
+    assert.equal(isWorthAnalyzing({ title: "Drought response: a case report", abstract: words(80) }), false);
   });
 });
 

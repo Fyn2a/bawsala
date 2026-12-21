@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { makePaper } from "./lib/test-helpers";
-import { describeError, executeRun, parseCliOptions, planRuns, runLogged, type RunOutcome } from "./orchestrator";
+import {
+  combineOutcomes,
+  describeError,
+  executeRun,
+  parseCliOptions,
+  planRuns,
+  runDaily,
+  runLogged,
+  type RunOutcome,
+} from "./orchestrator";
 
 const log = () => {};
 
@@ -130,6 +139,128 @@ describe("executeRun", () => {
   it("is partial when only an earlier step failed", async () => {
     const outcome = await executeRun(radar, { log, fetchSource: async () => [] }, { openalex_institutions: "HTTP 500" });
     assert.equal(outcome.status, "partial");
+  });
+});
+
+describe("combineOutcomes", () => {
+  const outcome = (status: RunOutcome["status"], analyzedCount = 0): RunOutcome => ({
+    status,
+    fetchedCount: 0,
+    newCount: 0,
+    errors: {},
+    analysis: { analyzedCount, selectedCount: 0, inputTokens: 0, outputTokens: 0 },
+  });
+
+  it("keeps the fetch counts, the analysis counts and the errors of both", () => {
+    const analysis = { analyzedCount: 5, selectedCount: 2, inputTokens: 100, outputTokens: 10 };
+    assert.deepEqual(
+      combineOutcomes(
+        { status: "partial", fetchedCount: 9, newCount: 4, errors: { arxiv: "HTTP 503" } },
+        { status: "partial", fetchedCount: 0, newCount: 0, errors: { "paper-1": "timeout" }, analysis },
+      ),
+      {
+        status: "partial",
+        fetchedCount: 9,
+        newCount: 4,
+        errors: { arxiv: "HTTP 503", "paper-1": "timeout" },
+        analysis,
+      },
+    );
+  });
+
+  it("is failed only when nothing was achieved", () => {
+    assert.equal(combineOutcomes(outcome("success"), outcome("success")).status, "success");
+    assert.equal(combineOutcomes(outcome("success"), outcome("failed")).status, "partial");
+    assert.equal(combineOutcomes(outcome("failed"), outcome("success", 3)).status, "partial");
+    assert.equal(combineOutcomes(outcome("failed"), outcome("success", 0)).status, "failed");
+    assert.equal(combineOutcomes(outcome("failed"), outcome("failed")).status, "failed");
+  });
+});
+
+describe("runDaily", () => {
+  const plans = planRuns("all");
+  const done: RunOutcome = { status: "success", fetchedCount: 5, newCount: 2, errors: {} };
+  const analysis = { analyzedCount: 1, selectedCount: 1, inputTokens: 10, outputTokens: 1 };
+
+  function createSteps() {
+    const events: string[] = [];
+    const finished: Record<string, RunOutcome> = {};
+    return {
+      events,
+      finished,
+      steps: {
+        fetch: async ({ runType }: { runType: string }) => {
+          events.push(`fetch ${runType}`);
+          return done;
+        },
+        analyze: async (runType: string) => {
+          events.push(`analyze ${runType}`);
+          return { ...done, fetchedCount: 0, newCount: 0, analysis };
+        },
+        createLog: (runType: string) => ({
+          start: async () => runType,
+          finish: async (id: string, outcome: RunOutcome) => {
+            assert.equal(id in finished, false, `${id} finished twice`);
+            finished[id] = outcome;
+          },
+        }),
+        report: () => {},
+      },
+    };
+  }
+
+  it("fetches both feeds before it analyzes either, with one log row each", async () => {
+    const { events, finished, steps } = createSteps();
+    await runDaily(plans, steps);
+    assert.deepEqual(events, [
+      "fetch daily_radar",
+      "fetch ksa_tracker",
+      "analyze daily_radar",
+      "analyze ksa_tracker",
+    ]);
+    assert.deepEqual(finished, {
+      daily_radar: { ...done, analysis },
+      ksa_tracker: { ...done, analysis },
+    });
+  });
+
+  it("keeps the fetch counts and goes on when an analysis or a fetch crashes", async () => {
+    const { finished, steps } = createSteps();
+    await runDaily(plans, {
+      ...steps,
+      fetch: async (plan) => {
+        if (plan.runType === "ksa_tracker") {
+          throw new Error("offline");
+        }
+        return done;
+      },
+      analyze: async (runType) => {
+        if (runType === "daily_radar") {
+          throw new Error("query failed");
+        }
+        return { ...done, analysis };
+      },
+    });
+    assert.deepEqual(
+      [finished.daily_radar.status, finished.daily_radar.fetchedCount, finished.daily_radar.errors],
+      ["partial", 5, { analysis: "query failed" }],
+    );
+    assert.deepEqual([finished.ksa_tracker.status, finished.ksa_tracker.errors], ["partial", { fetch: "offline" }]);
+  });
+
+  it("leaves no run open when logging fails", async () => {
+    const { finished, steps } = createSteps();
+    const createLog = (runType: string) => ({
+      ...steps.createLog(runType),
+      start: async () => {
+        if (runType === "ksa_tracker") {
+          throw new Error("connection lost");
+        }
+        return runType;
+      },
+    });
+    await assert.rejects(runDaily(plans, { ...steps, createLog }), /connection lost/);
+    assert.equal(finished.daily_radar.status, "failed");
   });
 });
 

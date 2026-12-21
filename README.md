@@ -2,7 +2,7 @@
 
 An AI-curated life-science intelligence radar for Saudi Arabia and MENA.
 
-**Status:** Milestone 2 (data ingestion and deduplication). AI curation and the full UI come in later milestones.
+**Status:** Milestone 3 (AI curation). The full UI comes in the next milestone.
 
 **Stack:** Next.js (App Router), TypeScript, Tailwind CSS, Drizzle ORM, Supabase PostgreSQL.
 
@@ -69,6 +69,8 @@ Requires Node.js 22.13 or newer and a Supabase project.
 | `npm run db:push` | Sync the schema without a migration file (throwaway databases only) |
 | `npm run db:seed` | Insert or update the institutions; safe to re-run |
 | `npm run pipeline:fetch` | Fetch, filter and store recent papers; safe to re-run |
+| `npm run pipeline:analyze` | Run AI curation on stored papers; safe to re-run |
+| `npm run pipeline:daily` | Fetch and then curate, as one logged run per feed |
 
 Use either `db:migrate` or `db:push` on a given database, not both: `db:push` does not record migration history, so a later `db:migrate` fails on tables that already exist.
 
@@ -84,6 +86,32 @@ npm run pipeline:fetch -- --source=ksa --days=30
 
 Each run is logged in `pipeline_runs`. If one source fails, the others are still stored, the run is marked `partial`, and `error_summary` says what went wrong. `fetched_count` is the number of records received before filtering.
 
+## AI curation
+
+Needs `GEMINI_API_KEY` in `.env.local`. `GEMINI_MODEL` is optional.
+
+```bash
+npm run pipeline:analyze -- --limit=20 --dry-run --inspect   # print sample briefs, write nothing
+npm run pipeline:analyze                                     # both feeds
+npm run pipeline:daily                                       # fetch, then analyze
+```
+
+A dry run still calls the model, so its tokens are billed.
+
+On Gemini's free tier (15 requests per minute when last checked) a throttled request waits as long as the API asks, so a full run takes many minutes. Once the daily quota is spent, the run stops and is marked `partial` or `failed`; the next run continues where it stopped.
+
+| `triage_status` | Meaning |
+| :--- | :--- |
+| `selected` | In the Daily Radar edition of `edition_date`, with a full brief |
+| `ksa_only` | KSA Tracker paper that fits a pillar, with a full brief |
+| `rejected` | Off topic, below the relevance cutoff of 3, or over the edition's caps |
+
+- **Re-runs:** each paper is judged once per `PROMPT_VERSION` (`pipeline/ai/prompts.ts`). Bump it after changing a prompt, and papers are analyzed again without losing the old rows. Papers that failed have no row, so the next run retries them.
+- **Both feeds:** a `ksa_only` paper that also reaches Daily Radar competes for the edition again each day until it is picked or is more than 7 days old. A paper by a KSA author that the radar rejected although it fits a pillar is judged once more for the KSA Tracker. `pipeline:daily` fetches both feeds before analyzing, so that the radar knows which papers have a KSA author.
+- **Grounding:** methods and tools that the title and abstract do not name are removed before storing, and logged as `[grounding]`.
+- **Past editions:** `--edition` with an earlier date only considers papers from the 7 days up to that date.
+- **Run log:** in `pipeline_runs`, `analyzed_count` is the number of papers that got a verdict and `selected_count` the number that got a full brief, in both feeds.
+
 ## Row-level security
 
 Every table has RLS enabled with no policies, so Supabase's public Data API roles (`anon`, `authenticated`) cannot read or write rows. The app is unaffected because it connects as the table owner. Add `.enableRLS()` to every new table in `src/db/schema.ts`.
@@ -98,6 +126,8 @@ Every table has RLS enabled with no policies, so Supabase's public Data API role
 | `pipeline/fetchers/` | One client per upstream source |
 | `pipeline/filter.ts`, `keywords.ts` | Stage 1 filter for Daily Radar candidates |
 | `pipeline/merge.ts`, `loader.ts` | Deduplication rules and the database writes that apply them |
-| `pipeline/enrich/` | Europe PMC code-link lookup, used from Milestone 3 |
+| `pipeline/enrich/` | Europe PMC code-link lookup |
+| `pipeline/ai/` | Gemini client, prompts, schemas, ranking and the curation workflow |
+| `pipeline/run-*.ts` | Command-line entry points; `run-steps.ts` holds what they share |
 | `src/app/` | Landing page and `/api/health` |
 | `docs/` | Planning specs (these use the earlier working name, BioPulse KSA) |

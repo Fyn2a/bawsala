@@ -64,14 +64,26 @@ const NOISE_TITLE_PATTERNS: readonly RegExp[] = [
   /^(?!.*(?:genom|gwas|exome|transcriptom|multi-?omic)).*\bmeta-analys[ei]s\b/i,
 ];
 
-function hasEnoughAbstract(paper: RawPaper, minWords: number): boolean {
-  return paper.abstract !== null && paper.abstract.trim().split(/\s+/).length >= minWords;
+function hasEnoughAbstract(abstract: string | null, minWords: number): boolean {
+  return abstract !== null && abstract.trim().split(/\s+/).length >= minWords;
+}
+
+function isNoiseTitle(title: string): boolean {
+  return NOISE_TITLE_PATTERNS.some((pattern) => pattern.test(title.trim()));
+}
+
+/**
+ * The abstract-length and noise-title rules on their own, for stored papers. KSA Tracker records
+ * skip the Stage 1 filter, so the AI stage applies these before spending tokens.
+ */
+export function isWorthAnalyzing(paper: Pick<RawPaper, "title" | "abstract">): boolean {
+  return hasEnoughAbstract(paper.abstract, MIN_ABSTRACT_WORDS) && !isNoiseTitle(paper.title);
 }
 
 function isNoise(paper: RawPaper): boolean {
   return (
     (paper.publicationTypes ?? []).some((type) => NOISE_PUBLICATION_TYPES.has(type.toLowerCase())) ||
-    NOISE_TITLE_PATTERNS.some((pattern) => pattern.test(paper.title.trim()))
+    isNoiseTitle(paper.title)
   );
 }
 
@@ -124,7 +136,7 @@ export function filterRadarCandidates(
   const bySource = new Map<PrimarySource, Candidate[]>();
 
   for (const paper of papers) {
-    if (!hasEnoughAbstract(paper, minAbstractWords)) {
+    if (!hasEnoughAbstract(paper.abstract, minAbstractWords)) {
       rejected.shortAbstract += 1;
       continue;
     }
