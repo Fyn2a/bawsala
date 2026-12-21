@@ -14,7 +14,7 @@ export type UpsertResult = {
   mergedCount: number;
 };
 
-type Database = PgDatabase<PgQueryResultHKT, typeof dbSchema>;
+export type Database = PgDatabase<PgQueryResultHKT, typeof dbSchema>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 const INSERT_CHUNK_SIZE = 100;

@@ -13,9 +13,12 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/db/seed.ts",
-    "pipeline:fetch": "tsx pipeline/run-fetch.ts"
+    "pipeline:fetch": "tsx pipeline/run-fetch.ts",
+    "pipeline:analyze": "tsx pipeline/run-analyze.ts",
+    "pipeline:daily": "tsx pipeline/run-daily.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "drizzle-orm": "^0.45.4",
     "fast-xml-parser": "^5.12.1",
     "next": "16.5.3",

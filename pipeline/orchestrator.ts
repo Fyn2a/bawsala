@@ -33,6 +33,22 @@ export type CliOptions = {
   isHelp: boolean;
 };
 
+/** Reads a numeric flag; an omitted flag stays undefined. */
+export function parseWholeNumber(flag: string, raw: string | undefined, max: number): number | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  const value = Number(raw);
+  if (!(Number.isInteger(value) && value >= 1 && value <= max)) {
+    throw new Error(`--${flag} must be a whole number from 1 to ${max}, got "${raw}"`);
+  }
+  return value;
+}
+
+export function parseDays(raw: string | undefined): number | undefined {
+  return parseWholeNumber("days", raw, MAX_DAYS);
+}
+
 export function parseCliOptions(args: string[]): CliOptions {
   const { values } = parseArgs({
     args,
@@ -47,11 +63,7 @@ export function parseCliOptions(args: string[]): CliOptions {
   if (!source) {
     throw new Error(`Unknown --source "${values.source}". Use one of: ${SOURCE_OPTIONS.join(", ")}`);
   }
-  const days = values.days === undefined ? undefined : Number(values.days);
-  if (days !== undefined && !(Number.isInteger(days) && days >= 1 && days <= MAX_DAYS)) {
-    throw new Error(`--days must be a whole number from 1 to ${MAX_DAYS}, got "${values.days}"`);
-  }
-  return { source, days, isDryRun: values["dry-run"], isHelp: values.help };
+  return { source, days: parseDays(values.days), isDryRun: values["dry-run"], isHelp: values.help };
 }
 
 export type RunPlan = { runType: PipelineRunType; sources: readonly PrimarySource[] };
@@ -87,13 +99,38 @@ export function describeError(error: unknown): string {
   return message.slice(0, MAX_ERROR_LENGTH);
 }
 
+export type AnalysisCounts = {
+  analyzedCount: number;
+  selectedCount: number;
+  inputTokens: number;
+  outputTokens: number;
+};
+
 export type RunOutcome = {
   status: Exclude<PipelineRunStatus, "running">;
   /** Records received from upstream, before the Stage 1 filter. */
   fetchedCount: number;
   newCount: number;
   errors: Record<string, string>;
+  /** Absent when the run only fetched. */
+  analysis?: AnalysisCounts;
 };
+
+/**
+ * One outcome for a run that fetched and then analyzed. It is failed only if it achieved nothing:
+ * analysis can still work through stored papers on a day when every source is down.
+ */
+export function combineOutcomes(fetched: RunOutcome, analyzed: RunOutcome): RunOutcome {
+  const isSuccess = fetched.status === "success" && analyzed.status === "success";
+  const isFailure = fetched.status === "failed" && !analyzed.analysis?.analyzedCount;
+  return {
+    status: isSuccess ? "success" : isFailure ? "failed" : "partial",
+    fetchedCount: fetched.fetchedCount,
+    newCount: fetched.newCount,
+    errors: { ...fetched.errors, ...analyzed.errors },
+    analysis: analyzed.analysis,
+  };
+}
 
 export type RunSteps = {
   /** Calling `onIncomplete` keeps the papers but makes the run at best partial. */
@@ -151,6 +188,63 @@ export async function executeRun(
   const hasErrors = Object.keys(errors).length > 0;
   const status = failedSources === sources.length ? "failed" : hasErrors ? "partial" : "success";
   return { status, fetchedCount, newCount, errors };
+}
+
+async function orFailed(key: string, work: () => Promise<RunOutcome>): Promise<RunOutcome> {
+  try {
+    return await work();
+  } catch (error) {
+    const errors = { [key]: describeError(error) };
+    console.error(`[${key}] failed: ${errors[key]}`);
+    return { status: "failed", fetchedCount: 0, newCount: 0, errors };
+  }
+}
+
+export type DailySteps = {
+  fetch: (plan: RunPlan) => Promise<RunOutcome>;
+  analyze: (runType: PipelineRunType) => Promise<RunOutcome>;
+  /** Omitted on a dry run. */
+  createLog?: (runType: PipelineRunType) => RunLog;
+  report: (runType: PipelineRunType, outcome: RunOutcome) => void;
+};
+
+/**
+ * Fetches every feed, then analyzes every feed, with one log row per feed. Fetching all first
+ * matters because OpenAlex tells the radar which of its papers have a KSA author.
+ */
+export async function runDaily(plans: readonly RunPlan[], steps: DailySteps): Promise<void> {
+  const open: Array<{ runLog: RunLog; id: string }> = [];
+  try {
+    const fetchedRuns = [];
+    for (const plan of plans) {
+      const runLog = steps.createLog?.(plan.runType);
+      const entry = runLog && { runLog, id: await runLog.start() };
+      if (entry) {
+        open.push(entry);
+      }
+      fetchedRuns.push({ plan, entry, fetched: await orFailed("fetch", () => steps.fetch(plan)) });
+    }
+    for (const { plan, entry, fetched } of fetchedRuns) {
+      const analyzed = await orFailed("analysis", () => steps.analyze(plan.runType));
+      const outcome = combineOutcomes(fetched, analyzed);
+      if (entry) {
+        await entry.runLog.finish(entry.id, outcome);
+        open.splice(open.indexOf(entry), 1);
+      }
+      steps.report(plan.runType, outcome);
+    }
+  } catch (error) {
+    // Only logging can fail here. Close what is still open, so that no row stays running.
+    const errors = { pipeline: describeError(error) };
+    for (const { runLog, id } of open) {
+      try {
+        await runLog.finish(id, { status: "failed", fetchedCount: 0, newCount: 0, errors });
+      } catch (logError) {
+        console.error(`Could not log the failed run: ${describeError(logError)}`);
+      }
+    }
+    throw error;
+  }
 }
 
 export type RunLog = {
