@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Daily Radar | Bawsala SA</title>
+<style>
+@font-face { font-family: "STIX Two Text"; src: url(fonts/stix.woff2); font-weight: 400 700; }
+@font-face { font-family: "STIX Two Text"; src: url(fonts/stix-italic.woff2); font-weight: 400 700; font-style: italic; }
+@font-face { font-family: "Libre Franklin"; src: url(fonts/franklin.woff2); font-weight: 100 900; }
+:root {
+  --plum: #3A1B47; --lavender: #D3C3E8; --note: #F3EEF9; --ink: #211827; --soft: #62566B; --rule: #DDD4E3;
+  --link: #6A2F86; --green: #17603F; --amber: #8A4B00;
+  --serif: "STIX Two Text", Georgia, serif; --sans: "Libre Franklin", Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 15px/1.5 var(--sans); color: var(--ink); background: #fff; }
+.wrap { width: 1200px; margin: 0 auto; }
+a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .45; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+
+header { background: var(--lavender); color: var(--plum); }
+.top { display: flex; align-items: center; height: 84px; }
+.brand { margin-left: -2px; }
+.brand img { display: block; }
+nav { display: flex; gap: 32px; margin-left: 48px; font-weight: 600; }
+nav a { color: var(--plum); text-decoration: none; padding: 8px 0 6px; border-bottom: 3px solid transparent; }
+nav a:hover, nav [aria-current] { border-color: var(--plum); }
+.search { margin-left: auto; position: relative; width: 336px; }
+.search svg { position: absolute; left: 14px; top: 14px; }
+.search input { width: 100%; height: 44px; padding: 0 16px 0 40px; border: 0; border-radius: 4px; background: #fff; }
+.search input::placeholder { color: var(--soft); opacity: 1; }
+.edition { display: grid; grid-template-columns: 1fr auto; align-items: end; }
+.edition > div:first-child { padding: 14px 0 28px; }
+h1 { font: 600 54px/1.02 var(--serif); letter-spacing: -.03em; }
+.edition p { margin-top: 12px; font: 400 20px/1.4 var(--serif); }
+.controls { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
+.edition .key { margin: 0 0 0 16px; max-width: 300px; font: 400 13.5px/1.4 var(--sans); }
+.field { display: flex; justify-content: flex-end; align-items: flex-end; height: 196px; }
+.field a { display: block; width: 52px; height: 100%; }
+.field svg { display: block; width: 52px; height: 196px; overflow: visible; }
+.field a:hover svg { transform: translateY(-6px); }
+.field svg { transition: transform .18s ease-out; }
+.field .stem { fill: none; stroke: var(--plum); stroke-width: 1.6; }
+.field .bud { fill: #7A4A9E; } .field .preprint .bud { fill: #EFE7F8; stroke: var(--plum); stroke-width: 1.4; }
+.controls button { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1.5px solid var(--plum); border-radius: 4px; background: none; font-weight: 600; font-size: 14px; }
+.controls button:not(:disabled, [aria-pressed=true]):hover { background: #E3D8F1; }
+.controls .range { margin-left: 8px; }
+.controls [aria-pressed=true] { background: var(--plum); color: #fff; }
+
+.filters { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--rule); }
+.filters .wrap { display: flex; align-items: center; gap: 24px; min-height: 60px; font-size: 14px; }
+.group { display: flex; gap: 2px; }
+.select { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 500; }
+.select span { color: var(--soft); }
+.select select { font: inherit; font-weight: 600; color: var(--ink); height: 36px; padding: 0 30px 0 12px; border: 1px solid #8B7E95; border-radius: 4px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 3.5 5 7l3.5-3.5' fill='none' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center / 10px; cursor: pointer; }
+.results { display: flex; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
+.reset { border: 0; background: none; padding: 0; color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.group button { padding: 7px 9px; border: 0; border-radius: 4px; background: none; font-weight: 500; color: var(--soft); white-space: nowrap; }
+.group button b { display: none; }
+.group button:hover { background: var(--note); color: var(--ink); }
+.group [aria-pressed=true] { background: var(--plum); color: #fff; font-weight: 600; }
+.group [aria-pressed=true]:hover { background: var(--plum); color: #fff; }
+.code { display: inline-flex; align-items: center; gap: 9px; border: 0; background: none; font-weight: 500; white-space: nowrap; margin-left: auto; padding: 6px 0; }
+.code i { width: 34px; height: 20px; border-radius: 10px; background: #8B7E95; position: relative; }
+.code i::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.code[aria-checked=true] i { background: var(--link); }
+.code[aria-checked=true] i::after { transform: translateX(14px); }
+
+article { display: grid; grid-template-columns: 168px 640px 296px; column-gap: 48px; padding: 40px 0; border-bottom: 1px solid var(--rule); }
+.meta { font-size: 14px; line-height: 1.45; color: var(--soft); }
+.meta strong { display: block; color: var(--ink); font-weight: 600; }
+.status { display: inline-block; margin-bottom: 14px; padding: 4px 9px; border-radius: 3px; font-weight: 650; font-size: 13px; }
+.status.peer_reviewed { background: var(--green); color: #fff; }
+.status.preprint { color: var(--amber); background: #FFF3DC; box-shadow: inset 0 0 0 1.5px var(--amber); }
+.tags { margin-top: 14px; padding: 0; list-style: none; }
+h2 { font: 600 27px/1.2 var(--serif); letter-spacing: -.012em; text-wrap: pretty; }
+h2 a { color: inherit; text-decoration: none; }
+h2 a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; }
+.found { margin-top: 12px; font: 400 18.5px/1.52 var(--serif); }
+.methods { margin-top: 16px; font-size: 14px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 3px 9px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); font-size: 13px; }
+.links { margin-top: 18px; display: flex; gap: 22px; font-weight: 600; font-size: 14px; }
+.links { align-items: center; }
+.links .full { color: #fff; background: var(--link); text-decoration: none; padding: 8px 14px; border-radius: 4px; }
+.links .full:hover { background: var(--plum); }
+.gh { display: inline-block; margin-top: 8px; padding: 3px 9px; border: 1.5px solid var(--ink); border-radius: 3px; color: var(--ink); font-weight: 650; font-size: 13px; }
+aside { align-self: start; padding: 18px 20px 20px; background: var(--note); border-radius: 4px; font: 400 16px/1.45 var(--serif); }
+aside p { text-wrap: pretty; }
+aside h3.why { margin: 18px 0 6px; padding-top: 16px; border-top: 1px solid #D9CCE6; }
+aside h3 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font: 650 14px/1.3 var(--sans); color: var(--plum); }
+.meter { display: inline-flex; gap: 3px; margin: 0 8px 0 auto; }
+.meter i { width: 8px; height: 14px; background: #CFC0DC; }
+.meter .on { background: var(--link); }
+.inst { display: inline-block; margin: 14px 6px 0 0; padding: 4px 9px; background: var(--plum); color: #fff; border-radius: 3px; font: 650 13px/1.35 var(--sans); }
+
+.lead { padding: 40px 0 44px; }
+.lead h2 { font-size: 44px; line-height: 1.08; letter-spacing: -.025em; }
+.lead .found { font-size: 21px; line-height: 1.48; margin-top: 18px; }
+.empty { padding: 96px 0; text-align: center; }
+.empty button { margin-top: 20px; padding: 10px 18px; border: 0; border-radius: 4px; background: var(--link); color: #fff; font-weight: 600; }
+footer { padding: 36px 0 56px; color: var(--soft); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#"><img src="../logo-concepts/concept-1-one-line.svg" width="240" height="47" alt="Bawsala SA بوصلة"></a>
+    <nav aria-label="Main"><a href="#" aria-current="page">Daily Radar</a><a href="#ksa-tracker">KSA Research Tracker</a></nav>
+    <label class="search"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 11l4 4M7 12.5A5.5 5.5 0 1 0 7 1.5a5.5 5.5 0 0 0 0 11Z" fill="none" stroke="#3A1B47" stroke-width="1.6"/></svg><input id="q" type="search" placeholder="Search papers, methods, authors" aria-label="Search papers, methods, authors"></label>
+  </div>
+  <div class="wrap edition">
+    <div><h1 id="ed"></h1><p id="sum"></p><div class="controls" id="controls"></div></div>
+    <div class="field" id="field"></div>
+  </div>
+</header>
+<div class="filters"><div class="wrap" id="filters"></div></div>
+<main class="wrap" id="feed"></main>
+<footer class="wrap">Briefs are written by AI from each paper's abstract. Check the source before you rely on a result.</footer>
+<script src="shared/data.js"></script>
+<script src="shared/core.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+// One lavender sprig per paper: pairs of buds show the KSA relevance score, open buds mark preprints.
+const sprig = (p, i) => {
+  const h = 84 + p.score * 20, lean = [6, -4, 3, -6, 5, -2, 4, -5, 3, -3][i % 10], top = 232 - h, x = y => 29 + lean * ((232 - y) / h) ** 2 * 2;
+  const buds = [...Array(p.score)].map((_, k) => { const y = top + 16 + k * 18, r = 5.4 + k * .5;
+    return [-1, 1].map(s => `<ellipse class="bud" cx="${x(y) + s * (r + 1)}" cy="${y}" rx="${r - .8}" ry="${r + 2.6}" transform="rotate(${s * 32} ${x(y) + s * (r + 1)} ${y})"/>`).join(""); }).join("");
+  return `<a href="#${M.esc(p.id)}" title="${M.esc(p.short)}, KSA relevance ${p.score}/5" aria-label="${M.esc(p.short)}, KSA relevance ${p.score} out of 5"><svg class="${M.esc(p.status)}" viewBox="3 36 52 196"><path class="stem" d="M29 240 Q29 ${232 - h / 2} ${x(top)} ${top + 4}"/><path class="stem" d="M29 222 q-3 -26 -15 -36 M29 208 q4 -18 13 -26"/>${buds}<ellipse class="bud" cx="${x(top)}" cy="${top}" rx="4" ry="7.5"/></svg></a>`;
+};
+window.render = (list, S) => {
+  $("field").innerHTML = list.map(sprig).join("");
+  $("ed").textContent = M.edTitle();
+  $("sum").textContent = M.summary();
+  $("controls").innerHTML = M.step() + M.rangeToggle() + (list.length ? '<p class="key">One sprig per paper. More buds mean higher KSA relevance; open buds are preprints.</p>' : "");
+  $("filters").innerHTML = `<div class="group" role="group" aria-label="Pillar">${M.options("pillar")}</div>` + M.select("approach", "Approach") + M.select("status", "Status") + M.codeToggle();
+  $("feed").innerHTML = M.results(list.length) + list.map((p, i) => `
+    <article id="${M.esc(p.id)}" class="${i === 0 ? "lead" : ""}">
+      <div class="meta">${M.statusTag(p)}<strong>${M.esc(p.journal)}</strong>${M.esc(p.date)}<br>${M.esc(p.author)} et al.
+        <ul class="tags"><li>${M.L.approach[p.approach]}</li>${p.pillars.map(k => `<li>${M.L.pillar[k]}</li>`).join("")}</ul>${M.code(p)}</div>
+      <div><h2><a href="#${M.esc(p.id)}">${M.fmt(p.title)}</a></h2><p class="found">${M.fmt(p.found)}</p>
+        <div class="methods">${M.chips([...p.methods, ...p.tools].slice(0, 4))}</div>
+        <div class="links">${M.links(p)}</div></div>
+      <aside><h3>KSA relevance ${M.meter(p.score)}${p.score}/5</h3><p>${M.esc(p.reason)}</p>${M.inst(p)}${i === 0 ? `<h3 class="why">Why it matters</h3><p>${M.esc(p.why)}</p>` : ""}</aside>
+    </article>`).join("") || M.empty;
+};
+</script>
+</body>
+</html>

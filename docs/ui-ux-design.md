@@ -1,6 +1,6 @@
 # UI-UX Design Specification
 
-- **Project:** BioPulse KSA (`bawsala-bio`)
+- **Project:** Bawsala SA (`bawsala-bio`, formerly BioPulse KSA)
 - **Phase:** Planning (Component Spec 3)
 - **Target Scope:** v1 MVP — English-only, read-only public web app, no authentication, SNIH funding tracker excluded
 - **Frontend Stack:** Next.js (App Router) + TypeScript + Tailwind CSS, deployed on Vercel
@@ -39,7 +39,7 @@ Every view is structured to help biotech founders, PIs, postdocs, researchers, a
 
 ### Route 1: `/` — Daily Radar
 - **Top Navigation Bar:**
-  - Brand title, two primary links (`Daily Radar`, `KSA Research Tracker`), and a global keyword search input (backed by Postgres full-text search).
+  - Bawsala SA logo, two primary links (`Daily Radar`, `KSA Research Tracker`), and a global keyword search input (backed by Postgres full-text search).
 - **Edition Controls:**
   - Displays the latest Daily Edition date with `← Prev / Next →` day navigation.
   - Includes a **`Latest 7 Days`** toggle so visitors on quiet weekend days never land on a sparse screen.
@@ -87,5 +87,5 @@ Maps 1-to-1 to the three core product questions in a clean reading layout:
 
 ## 4. Open Questions Carried Forward
 
-1. **Brand / Display Name:** Confirm whether UI headers and metadata should use **BioPulse KSA** (initial product brief) or **Bawsala Bio** (matching the `bawsala-bio` repository name).
+1. **Brand / Display Name (resolved):** The product is **Bawsala SA** (بوصلة). The logo and visual design are specified in [`design/ui-specs.md`](../design/ui-specs.md).
 2. **Component Spec 3 Sign-Off:** Confirm approval of this UI/UX specification (or note refinements) before locking Milestone 4 UI task briefs.
