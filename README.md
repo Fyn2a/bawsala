@@ -1,8 +1,8 @@
-# Bawsala Bio
+# Bawsala SA
 
 An AI-curated life-science intelligence radar for Saudi Arabia and MENA.
 
-**Status:** Milestone 3 (AI curation). The full UI comes in the next milestone.
+**Status:** Milestone 4 (web UI). Scheduled runs and deployment come in the next milestone.
 
 **Stack:** Next.js (App Router), TypeScript, Tailwind CSS, Drizzle ORM, Supabase PostgreSQL.
 
@@ -120,7 +120,8 @@ Every table has RLS enabled with no policies, so Supabase's public Data API role
 
 | Path | Contents |
 | :--- | :--- |
-| `src/lib/types.ts` | Shared domain constants, Zod schemas and types |
+| `src/lib/vocabulary.ts` | Shared domain constants, safe to import in browser code |
+| `src/lib/types.ts` | Zod schemas and types for those constants |
 | `src/db/` | Drizzle schema, client, seed script and seed data |
 | `drizzle/` | Generated SQL migrations |
 | `pipeline/fetchers/` | One client per upstream source |
@@ -129,5 +130,9 @@ Every table has RLS enabled with no policies, so Supabase's public Data API role
 | `pipeline/enrich/` | Europe PMC code-link lookup |
 | `pipeline/ai/` | Gemini client, prompts, schemas, ranking and the curation workflow |
 | `pipeline/run-*.ts` | Command-line entry points; `run-steps.ts` holds what they share |
-| `src/app/` | Landing page and `/api/health` |
+| `src/app/` | Pages (`/`, `/papers/[id]`, `/ksa-tracker`), global styles, fonts and `/api/health` |
+| `src/components/` | Shared UI components |
+| `src/lib/queries.ts` | Read-only database queries behind the pages |
+| `src/lib/search-params.ts` | URL parameter parsing, link building and display formatting |
+| `src/proxy.ts` | Returns a 404 for malformed paper IDs |
 | `docs/` | Planning specs (these use the earlier working name, BioPulse KSA) |
