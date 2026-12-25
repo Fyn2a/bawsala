@@ -2,13 +2,13 @@
 
 An AI-curated life-science intelligence radar for Saudi Arabia and MENA.
 
-**Status:** Milestone 4 (web UI). Scheduled runs and deployment come in the next milestone.
+**Status:** Milestone 5 (automated daily pipeline, ready to deploy).
 
 **Stack:** Next.js (App Router), TypeScript, Tailwind CSS, Drizzle ORM, Supabase PostgreSQL.
 
 ## Setup
 
-Requires Node.js 22.13 or newer and a Supabase project.
+Requires Node.js 22 (22.13 or newer) and a Supabase project.
 
 1. Install dependencies:
 
@@ -35,7 +35,7 @@ Requires Node.js 22.13 or newer and a Supabase project.
 
    Percent-encode special characters in the password (for example, `@` becomes `%40`).
 
-   The API keys in `.env.example` are optional for a first run, but set `OPENALEX_API_KEY` for regular use.
+   The API keys in `.env.example` are optional for a first run, but the KSA Tracker needs `OPENALEX_API_KEY`: without a key, OpenAlex refuses (HTTP 401) to send more than the first 100 results.
 
 3. Create the tables and load the four tracked institutions:
 
@@ -112,6 +112,74 @@ On Gemini's free tier (15 requests per minute when last checked) a throttled req
 - **Past editions:** `--edition` with an earlier date only considers papers from the 7 days up to that date.
 - **Run log:** in `pipeline_runs`, `analyzed_count` is the number of papers that got a verdict and `selected_count` the number that got a full brief, in both feeds.
 
+## Deployment & Operations
+
+The site runs on Vercel and only reads the database. GitHub Actions runs the pipeline, which writes to it. Run `db:migrate` and `db:seed` (see [Setup](#setup)) on the production database before either one.
+
+### Vercel
+
+1. Import the repository in Vercel and keep the detected Next.js settings.
+2. Leave the Node.js version alone: `engines.node` in `package.json` selects 22.x and overrides the project setting.
+3. Add the environment variable `DATABASE_URL`: the Supabase **transaction pooler** string, port `6543`. The site needs no other variable.
+4. Deploy, then check:
+   - [ ] `/api/health` returns `"status": "ok"` and 4 institutions
+   - [ ] `/` shows the latest edition
+   - [ ] `/ksa-tracker` lists papers, and its filters work
+   - [ ] `/papers/<id>`, opened from a card, shows the full brief
+
+The build does not need `DATABASE_URL`, so a missing or wrong value only shows up in these checks.
+
+### GitHub Actions
+
+`ci.yml` checks types, lint, tests and the build on every pull request and push to `master`. It uses no secrets.
+
+`daily-pipeline.yml` runs `pipeline:daily` at 03:30 UTC (06:30 in Riyadh). GitHub may start scheduled runs late, and runs them only from the default branch. Add these under **Settings → Secrets and variables → Actions → Repository secrets**:
+
+| Secret | Required | Purpose |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | Yes | Same transaction pooler string as on Vercel |
+| `GEMINI_API_KEY` | Yes | AI curation |
+| `GEMINI_MODEL` | No | Replaces the default model. GitHub shows its value as `***` in logs |
+| `OPENALEX_API_KEY` | For the KSA Tracker | Free key. Without it, `ksa_tracker` fetching fails with HTTP 401 whenever there are more than 100 results |
+| `NCBI_API_KEY` | No | Higher PubMed rate limit |
+| `NCBI_EMAIL` | No | Contact address for NCBI |
+
+**Run or backfill by hand:** open **Actions → Daily Pipeline → Run workflow**. To backfill a Daily Radar edition, set `source` to `radar`, `edition` to the missed date and `days` high enough to reach back to it: for an edition 5 days ago, use at least `7`. The KSA Tracker has no editions; its normal run already looks back 14 days. A dry run writes nothing but still uses Gemini quota.
+
+**Results:** each run's page has a summary with counts, tokens and errors per feed.
+
+| Status | Workflow | What to do |
+| :--- | :--- | :--- |
+| `success` | Passes | Nothing |
+| `partial` | Passes, with a warning | Usually nothing. Papers without a verdict are retried by the next run while they are recent enough; to continue sooner, run the workflow again |
+| `failed` | Fails, and GitHub sends an email | Read the summary, fix the cause and run the workflow again |
+
+- **Who gets the email:** for scheduled runs, the person who last edited the cron line; for manual runs, the person who started it. Actions notifications must be on in their GitHub settings.
+- **Time limit:** a run is stopped after 45 minutes. Its unfinished `pipeline_runs` rows stay `running`; run the workflow again to continue.
+- **Inactivity:** in a public repository, GitHub turns the schedule off after 60 days without repository activity. Turn it back on from the Actions tab.
+
+### 5-day beta soak
+
+Before inviting beta users in Saudi Arabia, let the schedule run for five days in a row. Check each day:
+
+- [ ] The run started by itself and finished well within 45 minutes
+- [ ] Both feeds are `success`, or `partial` for a known, temporary reason
+- [ ] Fetched is above zero for both feeds, and the radar has briefs
+- [ ] Token counts are steady from day to day, and there is no `gemini_quota` error
+- [ ] The same error does not come back day after day
+- [ ] `/` shows today's edition, and two or three briefs match their abstracts
+
+This query shows the same data in the Supabase SQL editor. No row should stay `running` for more than 45 minutes.
+
+```sql
+select run_type, status, started_at, finished_at - started_at as duration,
+       fetched_count, new_count, analyzed_count, selected_count,
+       input_tokens, output_tokens, error_summary
+from pipeline_runs
+where started_at > now() - interval '5 days'
+order by started_at desc;
+```
+
 ## Row-level security
 
 Every table has RLS enabled with no policies, so Supabase's public Data API roles (`anon`, `authenticated`) cannot read or write rows. The app is unaffected because it connects as the table owner. Add `.enableRLS()` to every new table in `src/db/schema.ts`.
@@ -130,6 +198,8 @@ Every table has RLS enabled with no policies, so Supabase's public Data API role
 | `pipeline/enrich/` | Europe PMC code-link lookup |
 | `pipeline/ai/` | Gemini client, prompts, schemas, ranking and the curation workflow |
 | `pipeline/run-*.ts` | Command-line entry points; `run-steps.ts` holds what they share |
+| `pipeline/summary.ts` | Console, GitHub summary and warning text for the daily run |
+| `.github/workflows/` | CI and the scheduled daily pipeline |
 | `src/app/` | Pages (`/`, `/papers/[id]`, `/ksa-tracker`), global styles, fonts and `/api/health` |
 | `src/components/` | Shared UI components |
 | `src/lib/queries.ts` | Read-only database queries behind the pages |
