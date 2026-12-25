@@ -1,0 +1,81 @@
+name: Daily Pipeline
+
+on:
+  schedule:
+    # 03:30 UTC is 06:30 in Riyadh.
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Feeds to run
+        type: choice
+        options: [all, radar, ksa]
+        default: all
+      days:
+        description: Days to fetch, such as 2 or 14 (blank for each source's default)
+        type: string
+        required: false
+      edition:
+        description: Edition date as YYYY-MM-DD (blank for today, UTC)
+        type: string
+        required: false
+      dry_run:
+        description: Dry run (writes nothing, but still uses Gemini quota)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check required secrets
+        # Scheduled runs have no inputs, so this also covers them.
+        if: ${{ !inputs.dry_run }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          missing=()
+          if [ -z "$DATABASE_URL" ]; then missing+=(DATABASE_URL); fi
+          if [ -z "$GEMINI_API_KEY" ]; then missing+=(GEMINI_API_KEY); fi
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error title=Missing secrets::Add these GitHub Actions repository secrets: ${missing[*]}"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+
+      - name: Run the daily pipeline
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+          # Inputs reach the script only as variables, so their text is never run as shell code.
+          INPUT_SOURCE: ${{ inputs.source || 'all' }}
+          INPUT_DAYS: ${{ inputs.days }}
+          INPUT_EDITION: ${{ inputs.edition }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=("--source=$INPUT_SOURCE")
+          if [ -n "$INPUT_DAYS" ]; then args+=("--days=$INPUT_DAYS"); fi
+          if [ -n "$INPUT_EDITION" ]; then args+=("--edition=$INPUT_EDITION"); fi
+          if [ "$INPUT_DRY_RUN" = 'true' ]; then args+=(--dry-run); fi
+          npm run pipeline:daily -- "${args[@]}"
